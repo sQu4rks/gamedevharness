@@ -23,6 +23,7 @@ End the plan with the exact starter table. Each feature row needs a correspondin
 
 - States are `open`, `active`, `blocked`, `stopped` and `done`. Only done rows have a commit. An active reservation on main may have no results yet. Consult the branch record before proceeding. Publish blocked and stopped dispositions promptly. Preserve both counters.
 - Resolve the first open feature in board order with all dependencies done and the prior gate passed. `M0` in Dependencies means M0-GATE. A due gate is reported separately. A stop, block or existing reservation takes priority over automatic selection. An explicit card still needs its prerequisites and conflict checks.
+- The `asset` flag hands BUILD and FIX to `modeler`. It owns the model source, export, preview and report paths named in the plan. Wiring an asset into gameplay belongs to the developer on a card that depends on the asset card. REVIEW and PLAYTEST stay independent, and the play-tester checks the asset in the running game.
 - Up to three simultaneous features, all flagged `P`, each with its own checkout and disjoint systems in both card and brief. Recheck after BRIEF. Shared plan, log and index updates are serialized by the orchestrator. Stage owned paths individually and inspect status and staged diff. Merge in ID order. Have the later developer resolve conflicts and delta-review the result.
 
 ## Evidence and resumption
@@ -42,9 +43,9 @@ RESULT MERGE ccccccc
 | Stage | Owner | Required evidence |
 |---|---|---|
 | BRIEF | game-designer | Observable behavior, decisions for edges, touchpoints, UI, keys, citations and no open design question. Skip only on an explicit no-brief engineering card. |
-| BUILD | developer | Tested code revision, diff scope, tuning keys, each criterion mapped to a named assertion, suite command and result. |
+| BUILD | developer, or modeler on `asset` cards | Tested code revision, diff scope, tuning keys, each criterion mapped to a named assertion, suite command and result. |
 | REVIEW | reviewer | Independent suite, complete diff, actual assertions, boundary calculation, adversarial probe with valid control, findings with severity, location and violated authority. |
-| FIX | developer | Disposition for each finding, preserved reproduction, revision and complete green run. Return to REVIEW. |
+| FIX | the BUILD owner | Disposition for each finding, preserved reproduction, revision and complete green run. Return to REVIEW. |
 | PLAYTEST | play-tester | Running game, three hostile attempts, metric assertions, pinned inputs or seeds, repeat comparison and relevant load continuation. For infrastructure use smoke, abuse and deterministic repeat of the delivered API. |
 | MERGE | orchestrator | Verified checklist, actual integration hash, updated board, suite on updated main and any follow-up. |
 

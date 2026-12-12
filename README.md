@@ -1,6 +1,6 @@
 # GameDevHarness
 
-GameDevHarness is a starting point for building a new game with AI agents. You bring an idea and choose the engine, language, target devices and creative direction. The harness supplies a way to turn that idea into a playable milestone, divide the work among four specialist subagents and verify what they deliver.
+GameDevHarness is a starting point for building a new game with AI agents. You bring an idea and choose the engine, language, target devices and creative direction. The harness supplies a way to turn that idea into a playable milestone, divide the work among five specialist subagents and verify what they deliver.
 
 **Start with [setup](#set-up-a-new-game)** if you are creating a project. Read [the development flow](#how-a-feature-moves-through-the-team) to see how the agents work together.
 
@@ -24,7 +24,7 @@ The installer previews or copies a fixed set of files, including hidden agent di
 
 A fresh installation reports **SETUP REQUIRED**. The empty board, tuning registry and decision log are intentional. The project has no preselected game, runtime or test suite.
 
-Open **the new game's directory** in your agent host. Start a fresh session with project instructions, skills and subagents enabled. Confirm the host can see all four roles before delegating work.
+Open **the new game's directory** in your agent host. Start a fresh session with project instructions, skills and subagents enabled. Confirm the host can see all five roles before delegating work.
 
 | Intent | Codex | Claude Code |
 |---|---|---|
@@ -62,6 +62,7 @@ The **main session is the orchestrator**. It selects one card, checks dependenci
 |---|---|---|
 | [game-designer](template/.claude/agents/game-designer.md) | Proposes the player experience and scope | Writes feature briefs, resolves design gaps and approves tuning changes |
 | [developer](template/.claude/agents/developer.md) | Assesses tools, platforms and feasibility | Implements the card, adds acceptance tests and fixes confirmed issues |
+| [modeler](template/.claude/agents/modeler.md) | Recommends a modeling backend, units, budgets and asset paths | Builds and fixes `asset` cards: model sources, exports, previews and asset reports |
 | [reviewer](template/.claude/agents/reviewer.md) | Challenges assumptions and missing acceptance criteria | Independently runs the build, checks the diff and tries to disprove its claims |
 | [play-tester](template/.claude/agents/play-tester.md) | Defines how to measure player outcomes | Exercises real interactions, probes edge cases, records metrics and runs gates |
 
@@ -89,7 +90,7 @@ flowchart TD
 ```
 
 1. **BRIEF.** Resolve the player-visible behavior and edge cases. Identify affected systems, design authority and tuning keys. Only explicitly marked engineering work can skip this stage.
-2. **BUILD.** Work on `feature/<ID>` in an isolated checkout. Map each acceptance criterion to a named test or scenario. Record the tested code revision and full suite result.
+2. **BUILD.** The developer builds, or the modeler on a card flagged `asset`. Work on `feature/<ID>` in an isolated checkout. Map each acceptance criterion to a named test or scenario. Record the tested code revision and full suite result.
 3. **REVIEW.** A separate reviewer runs the suite, checks actual assertions and recomputes a boundary or challenges an engineering assumption. Major findings require a fix.
 4. **FIX.** Preserve the failure case, correct the issue and rerun the suite. Any material change needs a new review. A playtest fix or missing hook receives a focused review of the changes plus the full suite.
 5. **PLAYTEST.** Drive the real player path. Measure results against agreed targets, make at least three hostile attempts and replay controlled inputs. Record what could only be verified on a device or by a person.
@@ -121,6 +122,17 @@ The [scenario contract](template/docs/SCENARIOS.md) describes capabilities to bi
 - Store numeric and Boolean gameplay inputs in `data/tuning.json`. Each entry has a `value` and a `source` containing a live ruling ID or numbered GDD section. The game supplies a typed reader that checks required keys, valid ranges and cross-key constraints. Measurements and test fixtures stay separate.
 - Keep developer acceptance scenarios under `tests/scenarios/features/` and independent scenarios under `tests/scenarios/playtest/` and `tests/scenarios/gates/`. Document platform-specific paths if the engine requires a different layout.
 - When a milestone closes, the play-tester runs every pinned input on main and writes a [gate report](template/docs/features/GATE_TEMPLATE.md). For release, include installation, packaging, supported devices, accessibility, save compatibility and human playability checks relevant to the game.
+
+## 3D models and modeling backends
+
+The modeler role holds principles that apply to every tool: reproducible sources, units and pivots, gameplay dimensions from tuning, budgets, topology, stable names, determinism, evidence and provenance. Tool-specific commands and pitfalls live in one skill per backend, which the role reads for the backend named in the plan.
+
+| Backend | Skill | Suited to |
+|---|---|---|
+| [Blender](https://www.blender.org/) | [modeling-blender](template/.agents/skills/modeling-blender/SKILL.md) | Organic shapes, characters, rigging, animation, texture baking and cleanup of existing assets |
+| [Sculta](https://github.com/wrong-nebula/sculta) | [modeling-sculta](template/.agents/skills/modeling-sculta/SKILL.md) | Watertight hard-surface props, modular pieces and parametric families with GPU-free previews |
+
+To add a backend, create `template/.agents/skills/modeling-<backend>/SKILL.md` with the same sections, add it to `SKILLS` in [sync_agents.py](template/scripts/sync_agents.py) and regenerate the mirrors. Flag model work `asset` on the board, for example `| F-002 | M0 | F-001 | models | asset | open | - |`. `next` marks such a card so the orchestrator hands BUILD to the modeler.
 
 ## Everyday commands
 

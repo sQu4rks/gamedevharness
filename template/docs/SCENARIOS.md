@@ -21,6 +21,10 @@ Use the production game host and command path. Choose the evidence that fits the
 
 Developer scenarios live in `tests/scenarios/features/`. The independent tester owns `tests/scenarios/playtest/` and `tests/scenarios/gates/`. The orchestrator handles exceptions. Add the scenarios to ordinary test discovery.
 
+## Asset checks when the game has 3D models
+
+Run asset checks in the full suite. Regenerate each export from its source with the pinned backend and compare it with the committed export, or with the canonical asset report the plan names. Assert bounds in engine units, pivot, names, triangle and material budgets, manifold status where required and gameplay dimensions against their tuning keys. Load every export through the engine's real import path. Rendered previews from pinned views support review but cannot prove that the asset loads or looks right in the game.
+
 ## Balance runs when the game calls for them
 
 Use deterministic scripted policies representing different supported playstyles. Define allowed actions, starting inventory and disallowed state injection for each. Run all policies on the same pinned inputs or seeds. Emit one machine-readable result per attempt with policy version, build, inputs, any seed, relevant state changes and time to outcome. Distinguish a missed target from an unreachable prerequisite. Report each miss and plausible lever to design. Tuning requires a ruling and rerunning the original comparison.

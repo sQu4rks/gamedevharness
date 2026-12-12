@@ -166,6 +166,16 @@ class WorkflowTests(unittest.TestCase):
         self.append("BUILD GREEN aaaaaaa", item="F-002a-i")
         self.assertIn("RESUME F-002a-i (REVIEW", self.cli())
 
+    def test_asset_card_is_marked_and_follows_the_normal_pipeline(self):
+        model = "F-001 | M0 | - | models | asset | open | -"
+        self.board(model, GATE)
+        self.assertIn("NEXT F-001 (asset)", self.cli())
+        self.board(model.replace("open", "active"), GATE)
+        self.append(*BUILD)
+        self.assertIn("RESUME F-001 (REVIEW, REVIEW=0, PLAYTEST=0, asset)", self.cli())
+        self.board(model.replace("asset", "assets"), GATE)
+        self.cli(success=False)
+
     def test_parallel_cards_require_both_flags_and_disjoint_systems(self):
         second = "F-002 | M0 | - | audio, ui | P | active | -"
         self.board(ACTIVE, second, GATE)

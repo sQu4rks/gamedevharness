@@ -74,7 +74,7 @@ def read_plan(root):
             count = 0
         else:
             require(re.fullmatch(FEATURE, name) and cards.count(name) == 1, f"{name}: need one card")
-            require(item.systems and item.flags <= {"P", "no-brief", "gate-fix"}, f"{name}: check systems or flags")
+            require(item.systems and item.flags <= {"P", "no-brief", "gate-fix", "asset"}, f"{name}: check systems or flags")
             count += 1
         require(state in {"open", "active", "blocked", "stopped", "done"}, f"{name}: bad state")
         require(re.fullmatch(HASH, commit) if state == "done" else commit == "-",
@@ -215,12 +215,15 @@ def check(root, items):
 
 def next_action(items):
     for state in ("stopped", "blocked", "active"):
-        matches = [f"{i.name} ({i.stage}, {i.failures})" for i in items.values() if i.state == state]
+        matches = [f"{i.name} ({i.stage}, {i.failures}{', asset' if 'asset' in i.flags else ''})"
+                   for i in items.values() if i.state == state]
         if matches:
             return ("RESUME" if state == "active" else state.upper()) + " " + ", ".join(matches)
     for i in items.values():
         if i.state == "open" and all(items[d].state == "done" for d in i.deps):
-            return ("GATE DUE " if i.gate else "NEXT ") + i.name
+            if i.gate:
+                return "GATE DUE " + i.name
+            return "NEXT " + i.name + (" (asset)" if "asset" in i.flags else "")
     return "COMPLETE" if items else "SETUP REQUIRED — no cards"
 
 

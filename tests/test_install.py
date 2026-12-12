@@ -9,7 +9,8 @@ import tomllib
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-ROLES = {"developer", "game-designer", "reviewer", "play-tester"}
+ROLES = {"developer", "game-designer", "modeler", "reviewer", "play-tester"}
+SKILLS = ("start-game", "implement", "modeling-blender", "modeling-sculta")
 
 
 class InstallTests(unittest.TestCase):
@@ -63,7 +64,7 @@ class InstallTests(unittest.TestCase):
             config = tomllib.loads(text)
             self.assertEqual(config["name"], role)
             self.assertEqual(config["developer_instructions"].strip(), instructions.strip())
-        for name in ("start-game", "implement"):
+        for name in SKILLS:
             skill = Path("skills") / name / "SKILL.md"
             self.assertEqual((self.game / ".agents" / skill).read_bytes(),
                              (self.game / ".claude" / skill).read_bytes())

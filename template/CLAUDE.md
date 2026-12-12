@@ -4,7 +4,7 @@ Read [the game design](GDD.md), [rulings](docs/rulings.md), [the plan](IMPLEMENT
 
 ## Main session
 
-Use `start-game` to turn a concept into a human-approved design and delivery plan. Invite the four specialists to contribute design, feasibility, review and playtest planning. Planning advice cannot count as feature evidence.
+Use `start-game` to turn a concept into a human-approved design and delivery plan. Invite the specialists to contribute design, feasibility, review and playtest planning. Ask `modeler` for a backend recommendation when the game needs 3D models. Planning advice cannot count as feature evidence.
 
 Use the `implement` skill for one feature ID, `next` or a resume. Orchestrate, arbitrate and integrate. Delegate each stage to an actual subagent. Keep the same responsibility boundaries if a host needs manual handoffs. Never impersonate an independent reviewer or play-tester.
 
@@ -12,6 +12,7 @@ Use the `implement` skill for one feature ID, `next` or a resume. Orchestrate, a
 |---|---|---|
 | `game-designer` | BRIEF, gaps, contradictions, tuning approval | Behavior and boundaries, cited rulings |
 | `developer` | BUILD and FIX on the feature branch | Implementation, tests, criterion map |
+| `modeler` | BUILD and FIX on cards flagged `asset` | Model sources, exports, previews, asset report, criterion map |
 | `reviewer` | Independent REVIEW, including fixes | Reproduction, boundary calculation, verdict |
 | `play-tester` | PLAYTEST, milestone gates, balance runs | Executable scenarios, metrics, hostile attempts, verdict |
 

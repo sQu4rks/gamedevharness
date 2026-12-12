@@ -10,6 +10,7 @@ Fill this in before activating work. Follow the [workflow](docs/WORKFLOW.md) and
 | Target devices, input methods, performance budgets and accessibility | |
 | Source layout, component ownership and code conventions | |
 | Asset sources, permissions, import settings and export pipeline | |
+| 3D modeling backend and pinned version, units, axes, pivots, naming, budgets per asset class, preview views and asset source, export and report paths | |
 | Install, build, launch, editor and packaging commands | |
 | Full suite command, positive success markers and negative self-check | |
 | Controlled clock, randomness, deterministic state and external input capture | |
