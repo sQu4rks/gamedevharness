@@ -23,7 +23,7 @@ blender --background --factory-startup --python-exit-code 1 \
 - `--python-exit-code 1` is required. Without it Blender exits 0 after a Python exception and a broken build looks green.
 - `--factory-startup` ignores the user's preferences and add-ons. Enable a required add-on inside the script and record it in the plan.
 - Read script arguments after `--` with `sys.argv[sys.argv.index("--") + 1:]`.
-- Start from an empty scene with `bpy.ops.wm.read_factory_settings(use_empty=True)` so the default cube, camera and light never leak into an export.
+- Start from an empty scene with `bpy.ops.wm.read_homefile(use_empty=True, use_factory_startup=True)` so the default cube, camera and light never leak into an export. Avoid `read_factory_settings`, which also resets user preferences when run in a live session.
 - Build geometry through `bpy.data` and `bmesh` where possible. Many `bpy.ops` operators depend on UI context and fail or behave differently in background mode.
 - Seed every procedural step, including `random` and modifier seeds.
 
@@ -51,6 +51,24 @@ Fail the command with a nonzero exit when a required check or budget fails.
 ## Previews
 
 Render the pinned views with a fixed camera, resolution and seed. EEVEE and Workbench need a GPU context and can fail on headless servers. Cycles on the CPU with a low fixed sample count works everywhere. Record the engine and samples in the report. Previews support review but do not replace an import check in the game engine.
+
+## Optional: Blender Lab MCP server
+
+Blender Lab, the Blender Foundation's experimental area, publishes an MCP server at projects.blender.org/lab/blender_mcp. It has two parts: an add-on inside Blender 5.1 or newer, and a separate `blender-mcp` process the agent host starts over stdio. They talk over a local TCP socket. Use it only when the plan allows it and pins the add-on and server versions. Installing the add-on and configuring the host's MCP servers belong to the owner.
+
+It helps with:
+
+- Looking up the Python API and manual for the installed version with `search_api_docs`, `get_python_api_docs` and `search_manual_docs`. Prefer this over memory when an exporter or operator option is uncertain.
+- Inspecting an existing `.blend` file without a GUI using the `*_for_cli` tools, such as missing files, linked libraries and data-block counts.
+- Exploring a shape in a live session with `execute_blender_code`, `get_objects_summary`, `get_object_detail_summary` and viewport screenshots.
+
+Rules for delivery:
+
+- The live session is a sketchpad. Copy anything you keep into the source script and regenerate the export with the headless command above. Only that run counts as evidence, and the reviewer regenerates it the same way.
+- `execute_blender_code` and `execute_blender_code_for_cli` run arbitrary Python with the user's permissions. The add-on's own sandbox only blocks a few operators. Do not point it at files you do not trust, and do not save over a source `.blend` from a live session without the card asking for it.
+- The live tools need a running Blender with the add-on started. The `*_for_cli` tools need `BLENDER_PATH` to name the pinned Blender.
+- Its instructions favour `bpy.ops` because a live session has UI context. Source scripts run in background mode still prefer `bpy.data` and `bmesh`.
+- The server and add-on are GPL-3.0-or-later tools. Never copy their code into the game.
 
 ## Pitfalls
 
