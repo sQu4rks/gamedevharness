@@ -31,6 +31,7 @@ Open **the new game's directory** in your agent host. Start a fresh session with
 | Turn a concept into a plan | `$start-game` | `/start-game` |
 | Start the next eligible feature | `$implement next` | `/implement next` |
 | Select or resume a specific card | `$implement F-001` | `/implement F-001` |
+| Capture the story from the owner | `$story-interview` | `/story-interview` |
 
 You can also ask the main session in plain language to use the project's **start-game** or **implement** skill. The host runs the agents. The Python commands validate local files and recommend the next action. They do not call an AI service, launch a game or merge branches.
 
@@ -154,7 +155,9 @@ The writer role holds principles that apply to every dialogue format: the human 
 |---|---|---|
 | [Ink](https://github.com/inkle/ink) | [narrative-ink](template/.agents/skills/narrative-ink/SKILL.md) | Branching dialogue, missions with choices and cutscene scripts, with plugins for Godot and Unreal |
 
-Each entry in `data/story_state.json` names a story variable with its `type` (`bool`, `int`, `float` or `string`), a `default` of that type and a `source` citing a numbered GDD section or live ruling. `check` validates it like the tuning registry. An empty registry is valid. Templates for the canon register and mission and cutscene specs are in `docs/narrative/`.
+Each entry in `data/story_state.json` names a story variable with its `type` (`bool`, `int`, `float` or `string`), a `default` of that type and a `source` citing a numbered GDD section or live ruling. `check` validates it like the tuning registry. An empty registry is valid. Templates for the story bible, the canon register and mission and cutscene specs are in `docs/narrative/`.
+
+Start story work with the [story-interview](template/.agents/skills/story-interview/SKILL.md) skill (`$story-interview` in Codex, `/story-interview` in Claude Code). The main session interviews the owner in short rounds about premise, tone, themes, characters, world, structure and production scope. It records the answers in the owner's words in `docs/narrative/BIBLE.md`, separates decided answers from open questions and drafts GDD §8 for the owner to adopt. The interview stays in the main session because subagents cannot talk to the owner. The writer then builds the outline and specs on top of it.
 
 Flag story work `narrative` on the board, for example `| F-003 | M0 | - | dialogue | narrative | open | - |`. `next` marks such a card so the orchestrator hands BUILD to the writer. Split a cutscene into a `narrative` card for script and beats, an `asset` card and a developer card for engine work. A card cannot carry both `asset` and `narrative`. To add a format, create `template/.agents/skills/narrative-<format>/SKILL.md` with the same sections, add it to `SKILLS` in [sync_agents.py](template/scripts/sync_agents.py) and regenerate the mirrors.
 

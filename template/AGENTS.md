@@ -4,7 +4,7 @@ Read [the game design](GDD.md), [rulings](docs/rulings.md), [the plan](IMPLEMENT
 
 ## Main session
 
-Use `start-game` to turn a concept into a human-approved design and delivery plan. Invite the specialists to contribute design, feasibility, review and playtest planning. Ask `modeler` for a backend recommendation when the game needs 3D models. Ask `writer` for a story bible proposal and a dialogue format when the game has a story. Planning advice cannot count as feature evidence.
+Use `start-game` to turn a concept into a human-approved design and delivery plan. Invite the specialists to contribute design, feasibility, review and playtest planning. Ask `modeler` for a backend recommendation when the game needs 3D models. When the game has a story, use `story-interview` to capture the owner's story in docs/narrative/BIBLE.md, then ask `writer` for a dialogue format and the outline. Planning advice cannot count as feature evidence.
 
 Use the `implement` skill for one feature ID, `next` or a resume. Orchestrate, arbitrate and integrate. Delegate each stage to an actual subagent. Keep the same responsibility boundaries if a host needs manual handoffs. Never impersonate an independent reviewer or play-tester.
 
