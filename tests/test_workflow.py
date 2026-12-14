@@ -176,6 +176,32 @@ class WorkflowTests(unittest.TestCase):
         self.board(model.replace("asset", "assets"), GATE)
         self.cli(success=False)
 
+    def test_narrative_card_is_marked_and_follows_the_normal_pipeline(self):
+        story = "F-001 | M0 | - | dialogue | narrative | open | -"
+        self.board(story, GATE)
+        self.assertIn("NEXT F-001 (narrative)", self.cli())
+        self.board(story.replace("open", "active"), GATE)
+        self.append(*BUILD)
+        self.assertIn("RESUME F-001 (REVIEW, REVIEW=0, PLAYTEST=0, narrative)", self.cli())
+        self.append("REVIEW FAIL aaaaaaa")
+        self.assertIn("RESUME F-001 (FIX, REVIEW=1, PLAYTEST=0, narrative)", self.cli())
+        self.board(story.replace("narrative", "story"), GATE)
+        self.cli(success=False)
+
+    def test_card_cannot_be_both_asset_and_narrative(self):
+        both = "F-001 | M0 | - | cutscene | asset, narrative | open | -"
+        self.board(both, GATE)
+        self.assertIn("F-001: check systems or flags", self.cli(success=False))
+        self.board(both.replace("asset, narrative", "narrative, P"), GATE)
+        self.assertIn("NEXT F-001 (narrative)", self.cli())
+
+    def test_invalid_story_state_fails_check(self):
+        registry = self.project / "data/story_state.json"
+        registry.write_text('{"met_mara":{"type":"bool","default":0,"source":"§8.2"}}', encoding="utf-8")
+        self.assertIn("default does not match type bool", self.cli("check", success=False))
+        registry.write_text('{"met_mara":{"type":"bool","default":false,"source":"§8.2"}}', encoding="utf-8")
+        self.cli("check")
+
     def test_parallel_cards_require_both_flags_and_disjoint_systems(self):
         second = "F-002 | M0 | - | audio, ui | P | active | -"
         self.board(ACTIVE, second, GATE)

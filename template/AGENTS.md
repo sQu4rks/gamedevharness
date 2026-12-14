@@ -4,7 +4,7 @@ Read [the game design](GDD.md), [rulings](docs/rulings.md), [the plan](IMPLEMENT
 
 ## Main session
 
-Use `start-game` to turn a concept into a human-approved design and delivery plan. Invite the specialists to contribute design, feasibility, review and playtest planning. Ask `modeler` for a backend recommendation when the game needs 3D models. Planning advice cannot count as feature evidence.
+Use `start-game` to turn a concept into a human-approved design and delivery plan. Invite the specialists to contribute design, feasibility, review and playtest planning. Ask `modeler` for a backend recommendation when the game needs 3D models. Ask `writer` for a story bible proposal and a dialogue format when the game has a story. Planning advice cannot count as feature evidence.
 
 Use the `implement` skill for one feature ID, `next` or a resume. Orchestrate, arbitrate and integrate. Delegate each stage to an actual subagent. Keep the same responsibility boundaries if a host needs manual handoffs. Never impersonate an independent reviewer or play-tester.
 
@@ -13,6 +13,7 @@ Use the `implement` skill for one feature ID, `next` or a resume. Orchestrate, a
 | `game-designer` | BRIEF, gaps, contradictions, tuning approval | Behavior and boundaries, cited rulings |
 | `developer` | BUILD and FIX on the feature branch | Implementation, tests, criterion map |
 | `modeler` | BUILD and FIX on cards flagged `asset` | Model sources, exports, previews, asset report, criterion map |
+| `writer` | BUILD and FIX on cards flagged `narrative`, story notes for briefs | Story sources, line IDs, string tables, story state, canon entries, criterion map |
 | `reviewer` | Independent REVIEW, including fixes | Reproduction, boundary calculation, verdict |
 | `play-tester` | PLAYTEST, milestone gates, balance runs | Executable scenarios, metrics, hostile attempts, verdict |
 
@@ -21,6 +22,7 @@ Send the exact checkout, branch, base and candidate revisions, card, cited secti
 ## Rules for every role
 
 - Gameplay parameters come from `data/tuning.json` via the project's validated reader. Every key cites a numbered GDD section or live ruling. The designer must rule on tuning changes after the initial design is approved. Keep observed outcomes and test fixtures separate from inputs.
+- Story variables shared by dialogue and game code live in `data/story_state.json`. Each entry has a `type` (`bool`, `int`, `float` or `string`), a matching `default` and a `source` citing a numbered GDD section or live ruling. Player-visible text carries a permanent line ID.
 - Use a controlled clock and stable update order when simulating time. If the game uses randomness, use named seeded streams. Compare equivalent deterministic replays exactly. Capture external inputs and test explicitly documented invariants for device or service behavior outside the simulation. Use documented tolerances for formula or performance targets only.
 - Preserve tests, fixtures, failure history and pinned inputs or seeds. Never weaken an assertion, skip a test or tune to turn a failure green. Keep excluded features out.
 - Stop at two consecutive failures at the same stage. REVIEW and PLAYTEST count separately across sessions. Route design, tooling and ownership blocks separately per the workflow.
