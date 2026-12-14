@@ -74,7 +74,8 @@ def read_plan(root):
             count = 0
         else:
             require(re.fullmatch(FEATURE, name) and cards.count(name) == 1, f"{name}: need one card")
-            require(item.systems and item.flags <= {"P", "no-brief", "gate-fix", "asset"}, f"{name}: check systems or flags")
+            require(item.systems and item.flags <= {"P", "no-brief", "gate-fix", "asset", "narrative"}
+                    and not {"asset", "narrative"} <= item.flags, f"{name}: check systems or flags")
             count += 1
         require(state in {"open", "active", "blocked", "stopped", "done"}, f"{name}: bad state")
         require(re.fullmatch(HASH, commit) if state == "done" else commit == "-",
@@ -213,9 +214,14 @@ def check(root, items):
                 f"{a.name} and {b.name}: require P and disjoint systems")
 
 
+def owner(item):
+    """Name the flag that hands BUILD and FIX to a specialist other than the developer."""
+    return next((flag for flag in ("asset", "narrative") if flag in item.flags), "")
+
+
 def next_action(items):
     for state in ("stopped", "blocked", "active"):
-        matches = [f"{i.name} ({i.stage}, {i.failures}{', asset' if 'asset' in i.flags else ''})"
+        matches = [f"{i.name} ({i.stage}, {i.failures}{', ' + owner(i) if owner(i) else ''})"
                    for i in items.values() if i.state == state]
         if matches:
             return ("RESUME" if state == "active" else state.upper()) + " " + ", ".join(matches)
@@ -223,7 +229,7 @@ def next_action(items):
         if i.state == "open" and all(items[d].state == "done" for d in i.deps):
             if i.gate:
                 return "GATE DUE " + i.name
-            return "NEXT " + i.name + (" (asset)" if "asset" in i.flags else "")
+            return "NEXT " + i.name + (f" ({owner(i)})" if owner(i) else "")
     return "COMPLETE" if items else "SETUP REQUIRED — no cards"
 
 

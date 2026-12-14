@@ -1,4 +1,4 @@
-"""Build the design index from Markdown and validate gameplay tuning citations."""
+"""Build the design index from Markdown and validate tuning and story state citations."""
 import json
 import math
 import re
@@ -133,24 +133,48 @@ def _json(path):
         raise ValueError(f"{path.name}: {error}") from error
 
 
+def _source(name, key, source, index):
+    """A registry entry must cite a numbered GDD section or a live ruling."""
+    if not isinstance(source, str) or source not in index["gdd_sections"] + index["ruling_ids"]:
+        raise ValueError(f"{name}: {key} has unknown source {source!r}")
+    successors = index["superseded_ruling_ids"]
+    if source in successors:
+        live = source
+        while live in successors:
+            live = successors[live]
+        raise ValueError(f"{name}: {key} cites superseded {source}, check {live}")
+
+
 def _tuning(data, index):
     if not isinstance(data, dict):
         raise ValueError("tuning.json must map keys to entries")
-    allowed = set(index["gdd_sections"] + index["ruling_ids"])
-    successors = index["superseded_ruling_ids"]
     for key, entry in data.items():
         if not key.strip() or not isinstance(entry, dict) or set(entry) != {"value", "source"}:
             raise ValueError(f"tuning.json: {key!r} needs a key, value and source")
-        value, source = entry["value"], entry["source"]
+        value = entry["value"]
         if type(value) not in (bool, int, float) or (type(value) is float and not math.isfinite(value)):
             raise ValueError(f"tuning.json: {key} needs a finite number or boolean")
-        if not isinstance(source, str) or source not in allowed:
-            raise ValueError(f"tuning.json: {key} has unknown source {source!r}")
-        if source in successors:
-            live = source
-            while live in successors:
-                live = successors[live]
-            raise ValueError(f"tuning.json: {key} cites superseded {source}, check {live}")
+        _source("tuning.json", key, entry["source"], index)
+
+
+STORY_TYPES = {"bool": bool, "int": int, "float": float, "string": str}
+
+
+def _story_state(data, index):
+    """Story variables shared by the dialogue and the game. An empty registry is valid."""
+    if not isinstance(data, dict):
+        raise ValueError("story_state.json must map variable names to entries")
+    for key, entry in data.items():
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
+            raise ValueError(f"story_state.json: {key!r} is not a plain identifier")
+        if not isinstance(entry, dict) or set(entry) != {"type", "default", "source"}:
+            raise ValueError(f"story_state.json: {key} needs exactly type, default and source")
+        kind, default = entry["type"], entry["default"]
+        if not isinstance(kind, str) or kind not in STORY_TYPES:
+            raise ValueError(f"story_state.json: {key} type must be one of " + ", ".join(STORY_TYPES))
+        if type(default) is not STORY_TYPES[kind] or (kind == "float" and not math.isfinite(default)):
+            raise ValueError(f"story_state.json: {key} default does not match type {kind}")
+        _source("story_state.json", key, entry["source"], index)
 
 
 def validate(root: Path, write=False):
@@ -159,6 +183,7 @@ def validate(root: Path, write=False):
     try:
         index = _index(root)
         _tuning(_json(root / "data/tuning.json"), index)
+        _story_state(_json(root / "data/story_state.json"), index)
         if write:
             if path.parent.is_symlink() or path.is_symlink():
                 raise ValueError("Refusing to regenerate data/spec_index.json through a symlink")

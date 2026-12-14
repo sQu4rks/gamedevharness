@@ -22,10 +22,12 @@ class SpecTests(unittest.TestCase):
         self.gdd = self.root / "GDD.md"
         self.log = self.root / "docs/rulings.md"
         self.tuning = self.root / "data/tuning.json"
+        self.story = self.root / "data/story_state.json"
         self.index = self.root / "data/spec_index.json"
         self.gdd.write_text("Version 1.10 · revised\n## 1. Game\n### 1.2 Time\n", encoding="utf-8")
         self.log.write_text("# Decisions\n", encoding="utf-8")
         self.tuning.write_text("{}", encoding="utf-8")
+        self.story.write_text("{}", encoding="utf-8")
 
     def test_first_run_and_drift(self):
         with self.assertRaisesRegex(ValueError, "missing"):
@@ -108,3 +110,53 @@ class SpecTests(unittest.TestCase):
             with self.subTest(raw=raw), self.assertRaises(ValueError):
                 self.tuning.write_text(raw, encoding="utf-8")
                 validate(self.root, write=True)
+
+    def test_story_state_entries(self):
+        self.log.write_text(ruling(1), encoding="utf-8")
+        self.story.write_text(json.dumps({
+            "met_mara": {"type": "bool", "default": False, "source": "§1.2"},
+            "trust": {"type": "int", "default": 0, "source": "R-001"},
+            "tide_level": {"type": "float", "default": 0.5, "source": "§1"},
+            "chosen_route": {"type": "string", "default": "", "source": "§1"},
+        }), encoding="utf-8")
+        validate(self.root, write=True)
+        self.story.write_text("{}", encoding="utf-8")
+        validate(self.root)
+
+    def test_invalid_story_state(self):
+        def entry(**fields):
+            base = {"type": "int", "default": 0, "source": "§1"}
+            base.update(fields)
+            return json.dumps({"trust": {k: v for k, v in base.items() if v is not None}})
+        cases = [
+            '[]', '{"trust": 0}', '{"trust":{"type":"int","default":0,"source":"§1"},"trust":{}}',
+            entry(type="bool"), entry(type="int", default=True), entry(type="int", default=1.0),
+            entry(type="float", default=1), entry(type="string", default=0),
+            entry(type="bool", default="false"), entry(type="list"), entry(type=["int"]),
+            entry(default=None), entry(source=None), entry(source="§99"), entry(source="R-001"),
+            entry(source=["§1"]), entry(value=0), entry(note="extra"),
+            '{"trust":{"type":"float","default":NaN,"source":"§1"}}',
+            '{"trust":{"type":"float","default":1e999,"source":"§1"}}',
+            '{"trust":{"type":"int","default":0,"default":1,"source":"§1"}}',
+            json.dumps({"met.mara": {"type": "bool", "default": False, "source": "§1"}}),
+            json.dumps({"": {"type": "bool", "default": False, "source": "§1"}}),
+            json.dumps({"2nd": {"type": "bool", "default": False, "source": "§1"}}),
+        ]
+        for raw in cases:
+            with self.subTest(raw=raw), self.assertRaisesRegex(ValueError, "story_state.json"):
+                self.story.write_text(raw, encoding="utf-8")
+                validate(self.root, write=True)
+
+    def test_story_state_rejects_superseded_source(self):
+        self.log.write_text(ruling(1, "SUPERSEDED by R-002") + ruling(2, "supersedes R-001"),
+                            encoding="utf-8")
+        self.story.write_text('{"trust":{"type":"int","default":0,"source":"R-001"}}', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "story_state.json: trust cites superseded R-001, check R-002"):
+            validate(self.root, write=True)
+        self.story.write_text('{"trust":{"type":"int","default":0,"source":"R-002"}}', encoding="utf-8")
+        validate(self.root, write=True)
+
+    def test_missing_story_state_registry(self):
+        self.story.unlink()
+        with self.assertRaisesRegex(ValueError, "story_state.json"):
+            validate(self.root, write=True)
