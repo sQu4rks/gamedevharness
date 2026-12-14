@@ -21,6 +21,7 @@ Send the exact checkout, branch, base and candidate revisions, card, cited secti
 
 ## Rules for every role
 
+- Engine commands and pitfalls come from `.agents/skills/engine-<engine>/SKILL.md` when the harness has a skill for the engine the plan names, currently Godot and Unreal Engine. Without one, follow the plan and the engine's official documentation for the pinned version. Never install or upgrade an engine, toolchain or plugin without the owner's approval.
 - Gameplay parameters come from `data/tuning.json` via the project's validated reader. Every key cites a numbered GDD section or live ruling. The designer must rule on tuning changes after the initial design is approved. Keep observed outcomes and test fixtures separate from inputs.
 - Story variables shared by dialogue and game code live in `data/story_state.json`. Each entry has a `type` (`bool`, `int`, `float` or `string`), a matching `default` and a `source` citing a numbered GDD section or live ruling. Player-visible text carries a permanent line ID.
 - Use a controlled clock and stable update order when simulating time. If the game uses randomness, use named seeded streams. Compare equivalent deterministic replays exactly. Capture external inputs and test explicitly documented invariants for device or service behavior outside the simulation. Use documented tolerances for formula or performance targets only.

@@ -124,6 +124,17 @@ The [scenario contract](template/docs/SCENARIOS.md) describes capabilities to bi
 - Keep developer acceptance scenarios under `tests/scenarios/features/` and independent scenarios under `tests/scenarios/playtest/` and `tests/scenarios/gates/`. Document platform-specific paths if the engine requires a different layout.
 - When a milestone closes, the play-tester runs every pinned input on main and writes a [gate report](template/docs/features/GATE_TEMPLATE.md). For release, include installation, packaging, supported devices, accessibility, save compatibility and human playability checks relevant to the game.
 
+## Game engines
+
+The harness never picks an engine. When the plan names one the harness knows, the developer, reviewer, play-tester and modeler read its skill for commands and pitfalls. For any other engine they follow the plan and the engine's official documentation.
+
+| Engine | Skill | Covers |
+|---|---|---|
+| [Godot 4](https://godotengine.org/) | [engine-godot](template/.agents/skills/engine-godot/SKILL.md) | Headless runs and exports, GUT or GdUnit4, fixed steps and seeded streams, glTF import, what a headless run cannot render, optional community MCP servers |
+| [Unreal Engine 5](https://www.unrealengine.com/) | [engine-unreal](template/.agents/skills/engine-unreal/SKILL.md) | Builds and automation tests without a UI, binary assets and locking, Interchange and FBX import, the official Unreal MCP with one editor per role, evidence from the command line and no MCP in shipped builds |
+
+To add an engine, create `template/.agents/skills/engine-<engine>/SKILL.md` with the same sections, add it to `SKILLS` in [sync_agents.py](template/scripts/sync_agents.py) and regenerate the mirrors.
+
 ## 3D models and modeling backends
 
 The modeler role holds principles that apply to every tool: reproducible sources, units and pivots, gameplay dimensions from tuning, budgets, topology, stable names, determinism, evidence and provenance. Tool-specific commands and pitfalls live in one skill per backend, which the role reads for the backend named in the plan.

@@ -6,7 +6,9 @@ Fill this in before activating work. Follow the [workflow](docs/WORKFLOW.md) and
 
 | Decision | Project choice |
 |---|---|
-| Engine or framework, pinned runtime, language and build tool | |
+| Engine or framework, pinned version and edition, toolchain, language, build tool and test add-on | |
+| Binary asset storage and locking, such as Git LFS or Perforce, and which paths are binary | |
+| Agent access to the editor, such as an engine MCP server: allowed or not, pinned version, one port per role and checkout, and the release check that keeps it out of shipped builds | |
 | Target devices, input methods, performance budgets and accessibility | |
 | Source layout, component ownership and code conventions | |
 | Asset sources, permissions, import settings and export pipeline | |
@@ -17,7 +19,7 @@ Fill this in before activating work. Follow the [workflow](docs/WORKFLOW.md) and
 | Controlled clock, randomness, deterministic state and external input capture | |
 | Tuning reader, required types, valid ranges and source validation | |
 | Save isolation, schema, compatibility, replay and cleanup commands | |
-| Rendered checks, device tests and human sign-offs | |
+| Rendered checks, renderer or display used for screenshots, device tests and human sign-offs | |
 
 For a new game without a suite, the first engineering card can establish the runner under the bootstrap rule. Mark commands that do not exist yet and name the responsible card.
 

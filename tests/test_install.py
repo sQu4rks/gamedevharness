@@ -10,7 +10,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 ROLES = {"developer", "game-designer", "modeler", "writer", "reviewer", "play-tester"}
-SKILLS = ("start-game", "implement", "modeling-blender", "modeling-sculta", "narrative-ink")
+SKILLS = ("start-game", "implement", "modeling-blender", "modeling-sculta", "narrative-ink",
+          "engine-godot", "engine-unreal")
 NARRATIVE = ("CANON.md", "MISSION_TEMPLATE.md", "CUTSCENE_TEMPLATE.md")
 
 
