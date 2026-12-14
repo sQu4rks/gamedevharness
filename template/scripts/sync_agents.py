@@ -7,8 +7,9 @@ import sys
 if sys.version_info < (3, 13):
     sys.exit("GameDevHarness requires Python 3.13 or newer. Run this command with python3.13.")
 
-SKILLS = ("start-game", "implement")
-ROLES = ("game-designer", "developer", "reviewer", "play-tester")
+SKILLS = ("start-game", "implement", "modeling-blender", "modeling-sculta", "narrative-ink", "story-interview",
+          "engine-godot", "engine-unreal")
+ROLES = ("game-designer", "developer", "modeler", "writer", "reviewer", "play-tester")
 ROOT = Path(__file__).resolve().parents[1]
 
 

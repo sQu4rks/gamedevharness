@@ -16,9 +16,10 @@ KIT = HERE / "template"
 # An explicit inventory keeps caches, local settings and evidence out of new games.
 BASE_FILES = """
 .python-version AGENTS.md CLAUDE.md GDD.md IMPLEMENTATION_PLAN.md
-data/tuning.json data/spec_index.json
+data/tuning.json data/story_state.json data/spec_index.json
 docs/rulings.md docs/WORKFLOW.md docs/SCENARIOS.md
 docs/features/TEMPLATE.md docs/features/GATE_TEMPLATE.md
+docs/narrative/FOUNDATION.md docs/narrative/CANON.md docs/narrative/MISSION_TEMPLATE.md docs/narrative/CUTSCENE_TEMPLATE.md
 scripts/harness.py scripts/spec.py scripts/sync_agents.py
 """.split()
 

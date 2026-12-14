@@ -1,6 +1,6 @@
 # GameDevHarness
 
-GameDevHarness is a starting point for building a new game with AI agents. You bring an idea and choose the engine, language, target devices and creative direction. The harness supplies a way to turn that idea into a playable milestone, divide the work among four specialist subagents and verify what they deliver.
+GameDevHarness is a starting point for building a new game with AI agents. You bring an idea and choose the engine, language, target devices and creative direction. The harness supplies a way to turn that idea into a playable milestone, divide the work among six specialist subagents and verify what they deliver.
 
 **Start with [setup](#set-up-a-new-game)** if you are creating a project. Read [the development flow](#how-a-feature-moves-through-the-team) to see how the agents work together.
 
@@ -22,15 +22,16 @@ On Windows you can use `py -3.13` in place of `python3.13`. Both the distributio
 
 The installer previews or copies a fixed set of files, including hidden agent directories. It refuses collisions before writing and leaves Git, package installation and engine setup to the project. If you already have a project with conflicting files, generate into an empty sibling and merge what you need deliberately.
 
-A fresh installation reports **SETUP REQUIRED**. The empty board, tuning registry and decision log are intentional. The project has no preselected game, runtime or test suite.
+A fresh installation reports **SETUP REQUIRED**. The empty board, tuning and story state registries and decision log are intentional. The project has no preselected game, runtime or test suite.
 
-Open **the new game's directory** in your agent host. Start a fresh session with project instructions, skills and subagents enabled. Confirm the host can see all four roles before delegating work.
+Open **the new game's directory** in your agent host. Start a fresh session with project instructions, skills and subagents enabled. Confirm the host can see all six roles before delegating work.
 
 | Intent | Codex | Claude Code |
 |---|---|---|
 | Turn a concept into a plan | `$start-game` | `/start-game` |
 | Start the next eligible feature | `$implement next` | `/implement next` |
 | Select or resume a specific card | `$implement F-001` | `/implement F-001` |
+| Capture the story from the owner | `$story-interview` | `/story-interview` |
 
 You can also ask the main session in plain language to use the project's **start-game** or **implement** skill. The host runs the agents. The Python commands validate local files and recommend the next action. They do not call an AI service, launch a game or merge branches.
 
@@ -62,6 +63,8 @@ The **main session is the orchestrator**. It selects one card, checks dependenci
 |---|---|---|
 | [game-designer](template/.claude/agents/game-designer.md) | Proposes the player experience and scope | Writes feature briefs, resolves design gaps and approves tuning changes |
 | [developer](template/.claude/agents/developer.md) | Assesses tools, platforms and feasibility | Implements the card, adds acceptance tests and fixes confirmed issues |
+| [modeler](template/.claude/agents/modeler.md) | Recommends a modeling backend, units, budgets and asset paths | Builds and fixes `asset` cards: model sources, exports, previews and asset reports |
+| [writer](template/.claude/agents/writer.md) | Proposes what the story foundation leaves open, a dialogue format, line-ID convention and languages | Builds and fixes `narrative` cards: story sources, line IDs, string tables, story state and canon |
 | [reviewer](template/.claude/agents/reviewer.md) | Challenges assumptions and missing acceptance criteria | Independently runs the build, checks the diff and tries to disprove its claims |
 | [play-tester](template/.claude/agents/play-tester.md) | Defines how to measure player outcomes | Exercises real interactions, probes edge cases, records metrics and runs gates |
 
@@ -89,7 +92,7 @@ flowchart TD
 ```
 
 1. **BRIEF.** Resolve the player-visible behavior and edge cases. Identify affected systems, design authority and tuning keys. Only explicitly marked engineering work can skip this stage.
-2. **BUILD.** Work on `feature/<ID>` in an isolated checkout. Map each acceptance criterion to a named test or scenario. Record the tested code revision and full suite result.
+2. **BUILD.** The developer builds, the modeler on a card flagged `asset` or the writer on a card flagged `narrative`. Work on `feature/<ID>` in an isolated checkout. Map each acceptance criterion to a named test or scenario. Record the tested code revision and full suite result.
 3. **REVIEW.** A separate reviewer runs the suite, checks actual assertions and recomputes a boundary or challenges an engineering assumption. Major findings require a fix.
 4. **FIX.** Preserve the failure case, correct the issue and rerun the suite. Any material change needs a new review. A playtest fix or missing hook receives a focused review of the changes plus the full suite.
 5. **PLAYTEST.** Drive the real player path. Measure results against agreed targets, make at least three hostile attempts and replay controlled inputs. Record what could only be verified on a device or by a person.
@@ -122,15 +125,51 @@ The [scenario contract](template/docs/SCENARIOS.md) describes capabilities to bi
 - Keep developer acceptance scenarios under `tests/scenarios/features/` and independent scenarios under `tests/scenarios/playtest/` and `tests/scenarios/gates/`. Document platform-specific paths if the engine requires a different layout.
 - When a milestone closes, the play-tester runs every pinned input on main and writes a [gate report](template/docs/features/GATE_TEMPLATE.md). For release, include installation, packaging, supported devices, accessibility, save compatibility and human playability checks relevant to the game.
 
+## Game engines
+
+The harness never picks an engine. When the plan names one the harness knows, the developer, reviewer, play-tester and modeler read its skill for commands and pitfalls. For any other engine they follow the plan and the engine's official documentation.
+
+| Engine | Skill | Covers |
+|---|---|---|
+| [Godot 4](https://godotengine.org/) | [engine-godot](template/.agents/skills/engine-godot/SKILL.md) | Headless runs and exports, GUT or GdUnit4, fixed steps and seeded streams, glTF import, what a headless run cannot render, optional community MCP servers |
+| [Unreal Engine 5](https://www.unrealengine.com/) | [engine-unreal](template/.agents/skills/engine-unreal/SKILL.md) | Builds and automation tests without a UI, binary assets and locking, Interchange and FBX import, the official Unreal MCP with one editor per role, evidence from the command line and no MCP in shipped builds |
+
+To add an engine, create `template/.agents/skills/engine-<engine>/SKILL.md` with the same sections, add it to `SKILLS` in [sync_agents.py](template/scripts/sync_agents.py) and regenerate the mirrors.
+
+## 3D models and modeling backends
+
+The modeler role holds principles that apply to every tool: reproducible sources, units and pivots, gameplay dimensions from tuning, budgets, topology, stable names, determinism, evidence and provenance. Tool-specific commands and pitfalls live in one skill per backend, which the role reads for the backend named in the plan.
+
+| Backend | Skill | Suited to |
+|---|---|---|
+| [Blender](https://www.blender.org/) | [modeling-blender](template/.agents/skills/modeling-blender/SKILL.md) | Organic shapes, characters, rigging, animation, texture baking and cleanup of existing assets |
+| [Sculta](https://github.com/wrong-nebula/sculta) | [modeling-sculta](template/.agents/skills/modeling-sculta/SKILL.md) | Watertight hard-surface props, modular pieces and parametric families with GPU-free previews |
+
+To add a backend, create `template/.agents/skills/modeling-<backend>/SKILL.md` with the same sections, add it to `SKILLS` in [sync_agents.py](template/scripts/sync_agents.py) and regenerate the mirrors. Flag model work `asset` on the board, for example `| F-002 | M0 | F-001 | models | asset | open | - |`. `next` marks such a card so the orchestrator hands BUILD to the modeler.
+
+## Story and dialogue
+
+The writer role holds principles that apply to every dialogue format: the human owns the story, a canon register, story variables declared in `data/story_state.json`, permanent line IDs, localization-safe text, accessible subtitles and skippable cutscenes, sound branching and provenance. Format-specific commands and pitfalls live in one skill per format, which the role reads for the format named in the plan.
+
+| Format | Skill | Suited to |
+|---|---|---|
+| [Ink](https://github.com/inkle/ink) | [narrative-ink](template/.agents/skills/narrative-ink/SKILL.md) | Branching dialogue, missions with choices and cutscene scripts, with plugins for Godot and Unreal |
+
+Each entry in `data/story_state.json` names a story variable with its `type` (`bool`, `int`, `float` or `string`), a `default` of that type and a `source` citing a numbered GDD section or live ruling. `check` validates it like the tuning registry. An empty registry is valid. Templates for the story foundation, the canon register and mission and cutscene specs are in `docs/narrative/`.
+
+Start story work with the [story-interview](template/.agents/skills/story-interview/SKILL.md) skill (`$story-interview` in Codex, `/story-interview` in Claude Code). The main session interviews the owner in short rounds about premise, tone, themes, characters, world, structure and production scope. It records the answers in the owner's words in `docs/narrative/FOUNDATION.md`, separates decided answers from open questions and drafts GDD §8 for the owner to adopt. The interview stays in the main session because subagents cannot talk to the owner. The writer then builds the outline and specs on top of it.
+
+Flag story work `narrative` on the board, for example `| F-003 | M0 | - | dialogue | narrative | open | - |`. `next` marks such a card so the orchestrator hands BUILD to the writer. Split a cutscene into a `narrative` card for script and beats, an `asset` card and a developer card for engine work. A card cannot carry both `asset` and `narrative`. To add a format, create `template/.agents/skills/narrative-<format>/SKILL.md` with the same sections, add it to `SKILLS` in [sync_agents.py](template/scripts/sync_agents.py) and regenerate the mirrors.
+
 ## Everyday commands
 
 Run these inside the **game project**.
 
 | Command | Effect |
 |---|---|
-| `python3.13 scripts/harness.py check` | Verify design and tuning references, generated index, role mirrors, dependencies, splits, stage order and failure counts. Show open design edits. |
+| `python3.13 scripts/harness.py check` | Verify design, tuning and story state references, generated index, role mirrors, dependencies, splits, stage order and failure counts. Show open design edits. |
 | `python3.13 scripts/harness.py next` | Report the eligible card, resume point, block, stop, due gate or completion. |
-| `python3.13 scripts/harness.py index` | Validate the design and tuning inputs, then regenerate `data/spec_index.json`. Commit the index with its source changes. |
+| `python3.13 scripts/harness.py index` | Validate the design, tuning and story state inputs, then regenerate `data/spec_index.json`. Commit the index with its source changes. |
 | `python3.13 scripts/sync_agents.py` | Detect differences between host definitions. Add `--write` to regenerate derived files after reviewing the editable sources. |
 
 A structural pass verifies recorded state in the current checkout. It cannot authenticate a verdict, prove that a Git hash exists, check other worktrees or show that the game runs. The orchestrator verifies those directly before integrating.

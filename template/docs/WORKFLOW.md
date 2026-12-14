@@ -1,11 +1,11 @@
 # Running the feature pipeline
 
-The main session owns the plan, reservations, arbitrations, integration and reports. The designer, developer, reviewer and play-tester work in separate contexts. If your tool cannot spawn subagents, open independent sessions with the installed role definitions or assign the review to a colleague. Give them the evidence and the exact revision. A missing independent verdict keeps the stage open.
+The main session owns the plan, reservations, arbitrations, integration and reports. The designer, developer, modeler, writer, reviewer and play-tester work in separate contexts. If your tool cannot spawn subagents, open independent sessions with the installed role definitions or assign the review to a colleague. Give them the evidence and the exact revision. A missing independent verdict keeps the stage open.
 
 ## Before work
 
 1. The human supplies [the GDD](../GDD.md) and exclusions. Fill in the project contract, gate assertions, fixed inputs or seeds and cards in [the plan](../IMPLEMENTATION_PLAN.md). Keep the GDD above live [rulings](rulings.md), then the plan, then code. Ask the designer to resolve conflicts.
-2. Run `python3.13 scripts/harness.py index` after changes to design headings or ruling status. Commit the generated file with its inputs. `check` verifies the index, tuning sources, agent mirrors, board and stage transitions. `next` checks the same data and suggests an action. Both are read-only and work from a single checkout. They cannot inspect other branches, confirm Git ancestry, judge a citation's meaning, run the game or authenticate a verdict.
+2. Run `python3.13 scripts/harness.py index` after changes to design headings or ruling status. Commit the generated file with its inputs. `check` verifies the index, tuning and story state sources, agent mirrors, board and stage transitions. `next` checks the same data and suggests an action. Both are read-only and work from a single checkout. They cannot inspect other branches, confirm Git ancestry, judge a citation's meaning, run the game or authenticate a verdict.
 3. Check status and worktrees. Inspect the current records in active branches. Run the full game suite on main before starting. If red, trace the regression by board hash. Follow the recovery procedure below before starting unrelated work. For a corrective card whose purpose is to repair an existing failure, record the exact failing baseline and enter BUILD. All delivery checks must pass before that card can merge. **Bootstrap.** When a new game has no test runner, use a no-brief engineering card to deliver a test command that fails on missing or broken cases. Record the missing baseline. BUILD, independent REVIEW and PLAYTEST must each run the new command.
 4. For an eligible card reserve `active` in the main plan. Use branch `feature/<ID>` in an isolated checkout, including for serial work when a person is playing main. Copy [the template](features/TEMPLATE.md) once. Bring current main into the branch before BUILD and every FIX. Keep the tested game available on main.
 
@@ -23,6 +23,9 @@ End the plan with the exact starter table. Each feature row needs a correspondin
 
 - States are `open`, `active`, `blocked`, `stopped` and `done`. Only done rows have a commit. An active reservation on main may have no results yet. Consult the branch record before proceeding. Publish blocked and stopped dispositions promptly. Preserve both counters.
 - Resolve the first open feature in board order with all dependencies done and the prior gate passed. `M0` in Dependencies means M0-GATE. A due gate is reported separately. A stop, block or existing reservation takes priority over automatic selection. An explicit card still needs its prerequisites and conflict checks.
+- The `asset` flag hands BUILD and FIX to `modeler`. It owns the model source, export, preview and report paths named in the plan. Wiring an asset into gameplay belongs to the developer on a card that depends on the asset card. REVIEW and PLAYTEST stay independent, and the play-tester checks the asset in the running game.
+- The `narrative` flag hands BUILD and FIX to `writer`. It owns the story source, string table, line ID, canon register and `data/story_state.json` paths named in the plan. The game-designer still records the brief and cites the writer's story notes. Wiring the compiled story into the game belongs to the developer on a dependent card. A card carries `asset` or `narrative`, never both.
+- Split a cutscene into separate cards: script and beats (`narrative`), assets (`asset`) and engine work (developer). The asset and engine cards depend on the narrative card and cite its cutscene spec.
 - Up to three simultaneous features, all flagged `P`, each with its own checkout and disjoint systems in both card and brief. Recheck after BRIEF. Shared plan, log and index updates are serialized by the orchestrator. Stage owned paths individually and inspect status and staged diff. Merge in ID order. Have the later developer resolve conflicts and delta-review the result.
 
 ## Evidence and resumption
@@ -42,9 +45,9 @@ RESULT MERGE ccccccc
 | Stage | Owner | Required evidence |
 |---|---|---|
 | BRIEF | game-designer | Observable behavior, decisions for edges, touchpoints, UI, keys, citations and no open design question. Skip only on an explicit no-brief engineering card. |
-| BUILD | developer | Tested code revision, diff scope, tuning keys, each criterion mapped to a named assertion, suite command and result. |
+| BUILD | developer, modeler on `asset` cards or writer on `narrative` cards | Tested code revision, diff scope, tuning keys, each criterion mapped to a named assertion, suite command and result. |
 | REVIEW | reviewer | Independent suite, complete diff, actual assertions, boundary calculation, adversarial probe with valid control, findings with severity, location and violated authority. |
-| FIX | developer | Disposition for each finding, preserved reproduction, revision and complete green run. Return to REVIEW. |
+| FIX | the BUILD owner | Disposition for each finding, preserved reproduction, revision and complete green run. Return to REVIEW. |
 | PLAYTEST | play-tester | Running game, three hostile attempts, metric assertions, pinned inputs or seeds, repeat comparison and relevant load continuation. For infrastructure use smoke, abuse and deterministic repeat of the delivered API. |
 | MERGE | orchestrator | Verified checklist, actual integration hash, updated board, suite on updated main and any follow-up. |
 

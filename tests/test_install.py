@@ -9,7 +9,10 @@ import tomllib
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-ROLES = {"developer", "game-designer", "reviewer", "play-tester"}
+ROLES = {"developer", "game-designer", "modeler", "writer", "reviewer", "play-tester"}
+SKILLS = ("start-game", "implement", "modeling-blender", "modeling-sculta", "narrative-ink", "story-interview",
+          "engine-godot", "engine-unreal")
+NARRATIVE = ("CANON.md", "MISSION_TEMPLATE.md", "CUTSCENE_TEMPLATE.md")
 
 
 class InstallTests(unittest.TestCase):
@@ -37,6 +40,9 @@ class InstallTests(unittest.TestCase):
         self.install()
         self.assertIn("SETUP REQUIRED", self.command("scripts/harness.py", "check"))
         self.assertEqual({}, json.loads((self.game / "data/tuning.json").read_text()))
+        self.assertEqual({}, json.loads((self.game / "data/story_state.json").read_text()))
+        for name in NARRATIVE:
+            self.assertTrue((self.game / "docs/narrative" / name).is_file(), name)
         self.assertFalse(list((self.game / "docs/features").glob("F-*.md")))
         for filename in (".git", "tests", "src", "README.md"):
             self.assertFalse((self.game / filename).exists())
@@ -63,7 +69,7 @@ class InstallTests(unittest.TestCase):
             config = tomllib.loads(text)
             self.assertEqual(config["name"], role)
             self.assertEqual(config["developer_instructions"].strip(), instructions.strip())
-        for name in ("start-game", "implement"):
+        for name in SKILLS:
             skill = Path("skills") / name / "SKILL.md"
             self.assertEqual((self.game / ".agents" / skill).read_bytes(),
                              (self.game / ".claude" / skill).read_bytes())
