@@ -1,6 +1,6 @@
 ---
 name: story-interview
-description: Interview the game's owner about the story and record the answers in docs/narrative/BIBLE.md with a draft for GDD section 8. Use before story work starts, from start-game when the game has a story, or to fill gaps in an existing bible.
+description: Interview the game's owner about the story and record the answers in docs/narrative/FOUNDATION.md with a draft for GDD section 8. Use before story work starts, from start-game when the game has a story, or to fill gaps in an existing story foundation.
 ---
 
 # Interview the owner about the story
@@ -9,7 +9,7 @@ Act as the main session and talk to the owner directly. Do not delegate the inte
 
 ## Before you ask
 
-Read GDD.md, docs/narrative/BIBLE.md, docs/narrative/CANON.md and any design notes the owner brings. Skip every question they already answer. For a project already underway, ask only about gaps and contradictions you found, and quote the passage you are asking about.
+Read GDD.md, docs/narrative/FOUNDATION.md, docs/narrative/CANON.md and any design notes the owner brings. Skip every question they already answer. For a project already underway, ask only about gaps and contradictions you found, and quote the passage you are asking about.
 
 ## Interview
 
@@ -29,10 +29,10 @@ Mark each answer as decided or open. An answer like "maybe" or "we'll see" is op
 
 ## Record
 
-Write the answers into docs/narrative/BIBLE.md under its headings. Keep the owner's wording where it carries tone or intent, and keep paraphrase short. Add the date and a one-line change note for each session. List open questions at the end with the topic and why they matter.
+Write the answers into docs/narrative/FOUNDATION.md under its headings. Keep the owner's wording where it carries tone or intent, and keep paraphrase short. Add the date and a one-line change note for each session. List open questions at the end with the topic and why they matter.
 
 Then draft the GDD §8 text from decided answers only. Show the draft to the owner. The owner adopts it into GDD.md and bumps the version line. Never edit GDD.md yourself without their explicit approval of the exact text. Run `python3.13 scripts/harness.py index` and `python3.13 scripts/harness.py check` after the GDD changes.
 
 ## Hand over
 
-Report the decided pillars, the open questions and the next story step. The writer turns the adopted GDD §8 and the bible into the outline, mission specs and cutscene specs. If the writer later finds a gap or a contradiction with the bible, the main session brings it back to the owner as a short follow-up interview. On a conflict, GDD.md wins until the owner changes it.
+Report the decided pillars, the open questions and the next story step. The writer turns the adopted GDD §8 and the story foundation into the outline, mission specs and cutscene specs. If the writer later finds a gap or a contradiction with the story foundation, the main session brings it back to the owner as a short follow-up interview. On a conflict, GDD.md wins until the owner changes it.

@@ -34,7 +34,7 @@ List features outside the approved scope and distinguish them from explicitly de
 
 ## 8. Story and narrative
 
-Remove this section if the game has no story. Otherwise state the premise, tone and the story pillars that guide trade-offs. Say how much the player can change the story and which outcomes are fixed. The writer may propose a story bible for adoption here. The canon register in docs/narrative/CANON.md records facts established later.
+Remove this section if the game has no story. Otherwise state the premise, tone and the story pillars that guide trade-offs. Say how much the player can change the story and which outcomes are fixed. The story-interview skill records the owner's answers in docs/narrative/FOUNDATION.md and drafts this section for adoption. The canon register in docs/narrative/CANON.md records facts established later.
 
 ### 8.1 Characters and world
 
