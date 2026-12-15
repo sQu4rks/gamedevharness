@@ -9,7 +9,7 @@ Read this together with the writer role. The role defines the principles and the
 
 ## Setup
 
-The plan pins the Ink release tag, for example `v1.2.1`, and the path to its `inklecate` binary. inklecate prints no version number, so record the release tag and a checksum of the binary. inklecate is a .NET program. Whether a binary also needs a separate .NET runtime depends on how it was packaged, so check in the pinned version. The compiled JSON carries an `inkVersion` format number. The runtime refuses a story built by a newer format and warns on any mismatch, so the compiler and every runtime in the project must use the same Ink release. An engine plugin often bundles its own compiler and runtime. Check that they match the pin. Never install or upgrade inklecate, a plugin or a helper tool without the owner's approval.
+The plan pins the Ink release tag, for example `v1.2.1`, and the path to its `inklecate` binary. inklecate prints no version number, so record the release tag and a checksum of the binary. The v1.2.1 Linux release (`inklecate_linux.zip`) is a self-contained build that runs without a .NET runtime. Check the other platforms' archives for the pinned version. The behavior below was checked against v1.2.1 on Linux. The compiled JSON carries an `inkVersion` format number. The runtime refuses a story built by a newer format and warns on any mismatch, so the compiler and every runtime in the project must use the same Ink release. An engine plugin often bundles its own compiler and runtime. Check that they match the pin. Never install or upgrade inklecate, a plugin or a helper tool without the owner's approval.
 
 ## File layout
 
@@ -27,7 +27,7 @@ Record these paths in the plan. The defaults are:
 inklecate -o build/narrative/main.json narrative/ink/main.ink
 ```
 
-inklecate exits nonzero on an error but exits zero with warnings. It has no warnings-as-errors switch. The project check therefore treats every line starting with `WARNING:` or `TODO:` as a failure. With `-j` the issues arrive as a JSON object with an `issues` array of the same prefixed strings, which is easier to parse. Warnings include an apparent loose end where the flow runs out, a blank choice and a read count used where a function call was meant. Add `-c` to count visits to every knot and stitch, which the reachability check needs. Use the same flags in the build and in the check.
+inklecate exits nonzero on an error but exits zero with warnings. It has no warnings-as-errors switch. The project check therefore treats every line starting with `WARNING:` or `TODO:` as a failure. With `-j` the output is a stream of JSON objects printed back to back, such as `{"compile-success": true}`, then `{"issues": [...]}` with the same prefixed strings, then `{"export-complete": true}`. Parse it object by object, not as one document. Warnings include an apparent loose end where the flow runs out, a blank choice and a read count used where a function call was meant. Add `-c` to count visits to every knot and stitch, which the reachability check needs. Use the same flags in the build and in the check.
 
 ## Structure
 
@@ -60,7 +60,7 @@ Declare every global with `VAR` in `main.ink`. Every `VAR` has an entry of the s
 ## Test the story
 
 - **Compile clean.** Every root compiles with the pinned flags and no warning.
-- **Choice-path replay.** Pin each path as an entry path plus a list of choice line IDs, for example in `tests/scenarios/features/<card ID>/paths.json`. The runner selects each choice by ID and fails if that choice is not offered. A runner that uses indexes breaks silently when choices are reordered. Record the emitted line IDs, tags and final variables, and compare two runs exactly. Run the runner through the game's own Ink runtime where possible. `inklecate -p` reads 1-based choice numbers from standard input and suits a quick check only.
+- **Choice-path replay.** Pin each path as an entry path plus a list of choice line IDs, for example in `tests/scenarios/features/<card ID>/paths.json`. The runner selects each choice by ID and fails if that choice is not offered. A runner that uses indexes breaks silently when choices are reordered. Record the emitted line IDs, tags and final variables, and compare two runs exactly. Run the runner through the game's own Ink runtime where possible. `inklecate -p` reads 1-based choice numbers from standard input. With `-p -j` it prints each line's text and tags and each offered choice with its own tags as separate JSON objects, so a small runner can pick choices by ID through the compiler itself. Prefer the game's runtime for the suite, because it also covers external functions and save state.
 - **Reachability.** Across all pinned paths, every knot and stitch has a visit count above zero and every ending is reached. A knot that only the game enters must appear in the spec's entry list. No path stops with neither choices nor an ending.
 - **Variables.** Every variable is set or defaulted before a branch reads it, and the end state of each path matches the spec.
 - **Save and load.** Save with the runtime's state JSON in the middle of a scene, load it in a fresh runtime and compare the rest of the path with an uninterrupted run.
@@ -81,7 +81,7 @@ The developer implements the story state reader, the runtime wiring and the stri
 
 - `RANDOM`, shuffle sequences and `LIST_RANDOM` use a story seed taken from the clock when the story starts. Call `~ SEED_RANDOM(n)` from a test entry, or set the runtime's story seed from the game's named stream, before every replay. The seed is saved with the state.
 - Ink collapses and trims whitespace. Glue and inline logic can join or drop spaces between fragments. Check emitted lines in the replay transcript, not only the source.
-- A `#` in text starts a tag. Escape a literal one with a backslash, `\#`, and check the output in the pinned version.
+- A `#` in text starts a tag. Escape a literal one with a backslash, `\#`.
 - Loading a save keeps saved values only for variables the current story still declares and gives new ones their defaults. By default a variable still equal to its default is not saved, so changing a `VAR` default also changes old saves. Position and visit counts are stored by path, so renaming or removing a knot or stitch can break a save made inside it. Keep a genuine old save as a fixture and load it in the suite.
 - The compiler's player and Inky always allow external function fallbacks, which hides a missing binding. The game's tests disable fallbacks so a missing binding fails.
 - The game and Ink can both store a fact. Store each fact once. Story facts live in Ink variables declared in the registry.
